@@ -99,6 +99,7 @@ ${fld('notes', 'Notes (contacts, interview dates, feedback)', it.notes, { area: 
     const linked = TR.items.find(i => i.cvId != null && i.cvId == V.cur);
     html += `<label class="chkrow"><input type="checkbox" name="snap"${linked ? ' checked' : ''}><span>Keep a copy of this CV as a new version, so you can reopen exactly what you sent.${linked ? ' This version is already linked to <b>' + esc(linked.company || 'another job') + '</b>, so a copy is recommended.' : ''}</span></label>`;
   }
+  if (opts.builder) html += `<label class="chkrow"><input type="checkbox" name="clr"${lsGet(KEYS.clr) === false ? '' : ' checked'}><span>Clear the job details form after saving, ready for the next job. Your CV stays as it is, and you can undo it right after.</span></label>`;
   html += '<p class="ferr" role="alert"></p>';
 
   const actions = [];
@@ -136,8 +137,13 @@ ${fld('notes', 'Notes (contacts, interview dates, feedback)', it.notes, { area: 
           item.cvId = id; item.cvName = snapName; save(); vers();
         } else if (!item.cvId || !V.list.some(v => v.id == item.cvId)) { item.cvId = V.cur; item.cvName = cur().name; }
       }
+      let undo = null;
+      if (opts.builder) {
+        const cb = m.querySelector('[name=clr]');
+        if (cb) { lsSet(KEYS.clr, !!cb.checked); if (cb.checked) undo = clearJob(); }
+      }
       saveT(); renderTracker(); updateApplyBtn();
-      toast((ex ? 'Application updated.' : 'Saved to Applications.') + (snapName ? ' A copy of this CV was kept as "' + snapName + '".' : ''), { label: 'View', fn: () => showView('tracker') });
+      toast((ex ? 'Application updated.' : 'Saved to Applications.') + (snapName ? ' A copy of this CV was kept as "' + snapName + '".' : '') + (undo ? ' Job details cleared.' : ''), undo ? { label: 'Undo clear', fn: undo } : { label: 'View', fn: () => showView('tracker') });
     }
   });
   openModal({ title: ex ? (opts.builder ? 'Update application' : 'Edit application') : opts.builder ? 'Save to applications' : 'Add application', html: html, actions: actions, wide: true });

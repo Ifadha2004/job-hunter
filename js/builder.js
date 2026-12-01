@@ -14,7 +14,7 @@ function ed(st) {
 <p class="hint">Paste the posting, then check the Job fit tab before you edit anything. When you apply, these details are saved to your Applications.</p>
 ${inp('cl.company', 'Company', c.company)}${inp('cl.role', 'Job title', c.role)}
 ${inp('jd', 'Job description', d.jd, 9)}
-<div class="row"><button data-g="detect">Fill empty fields from the description</button></div>
+<div class="row"><button data-g="detect">Fill empty fields from the description</button><button data-g="clearjob">Clear job details</button></div>
 ${inp('job.link', 'Job link', j.link)}
 <div class="g2">${inp('job.location', 'Location', j.location)}${sel('job.mode', 'Work mode', j.mode, [['', 'Not set'], ['Remote', 'Remote'], ['Hybrid', 'Hybrid'], ['On-site', 'On-site']])}</div>
 <div class="g2">${inp('job.salary', 'Salary', j.salary)}${inp('job.source', 'Found on', j.source)}</div></details>
@@ -35,6 +35,22 @@ ${inp('job.link', 'Job link', j.link)}
     $$('#ed [data-k]').forEach(x => { if (x.dataset.k in st.it) x.open = !!st.it[x.dataset.k]; });
     $('#ed').scrollTop = st.top;
   }
+}
+
+/* Clears everything that belongs to one job (posting, company, role, letter reason, link, pay) but keeps the CV itself. */
+function clearJob() {
+  const d = D(), c = d.cl;
+  const was = { jd: d.jd, ai: d.aiReview, cl: { company: c.company, role: c.role, manager: c.manager, reason: c.reason }, job: Object.assign({}, d.job) };
+  d.jd = ''; delete d.aiReview;
+  c.company = ''; c.role = ''; c.manager = ''; c.reason = '';
+  d.job = { link: '', location: '', mode: '', salary: '', source: '' };
+  save(); ed(snap()); pv(); if (typeof updateApplyBtn === 'function') updateApplyBtn();
+  return () => {
+    const e = D();
+    e.jd = was.jd; if (was.ai) e.aiReview = was.ai;
+    Object.assign(e.cl, was.cl); e.job = was.job;
+    save(); ed(snap()); pv(); if (typeof updateApplyBtn === 'function') updateApplyBtn();
+  };
 }
 
 /* ---------- Preview ---------- */

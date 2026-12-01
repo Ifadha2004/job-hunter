@@ -7,7 +7,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const clip = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s; };
 const TD = TrackerData;
 
-const KEYS = { cv: 'cvb2', tr: 'cvb_track', ai: 'cvb_ai', view: 'cvb_view' };
+const KEYS = { cv: 'cvb2', tr: 'cvb_track', ai: 'cvb_ai', view: 'cvb_view', clr: 'cvb_clr' };
 const DEFAULT_MODEL = 'claude-sonnet-5-5';
 
 /* ---------- Starter content (placeholders only: no personal data lives in the code) ---------- */

@@ -67,6 +67,12 @@ document.addEventListener('click', e => {
     if (n) { save(); ed(snap()); pv(); }
     toast(n ? 'Filled ' + n + ' empty field' + (n > 1 ? 's' : '') + ' from the description. Please check them.' : 'Nothing new to fill. The fields are already set, or the text does not mention them.');
   }
+  if (act == 'clearjob') {
+    const d = D();
+    if (!d.jd.trim() && !d.cl.company && !d.cl.role && !d.job.link) { toast('The job details are already empty.'); return; }
+    const undo = clearJob();
+    toast('Job details cleared. Your CV was not changed.', { label: 'Undo', fn: undo });
+  }
   if (act == 'exp') {
     download(new Blob([JSON.stringify({ app: 'job-hunter', v: 2, exported: new Date().toISOString(), cv: V, tracker: TR }, null, 1)], { type: 'application/json' }), 'job-hunter-backup-' + TD.todayISO() + '.json');
     toast('Backup downloaded. It has your CVs and applications, not your API key.');
@@ -82,6 +88,19 @@ document.addEventListener('click', e => {
 $('#ver').addEventListener('change', e => { V.cur = +e.target.value; save(); ed(); pv(); });
 
 /* ---------- Restore ---------- */
+function addVersions(store) {
+  let first = null;
+  store.list.forEach((v, i) => {
+    let name = v.name, n = 2;
+    while (V.list.some(x => x.name === name)) name = v.name + ' (' + n++ + ')';
+    let id = Date.now() + i; while (V.list.some(x => x.id == id)) id++;
+    V.list.push({ id: id, name: name, data: clone(v.data) });
+    if (first == null) first = id;
+  });
+  V.cur = first; save(); tab = 'cv'; showView('builder'); vers(); ed(); pv(); updateApplyBtn();
+  toast(store.list.length + ' CV version' + (store.list.length === 1 ? '' : 's') + ' added. Pick it from the version list.');
+}
+
 $('#file').addEventListener('change', e => {
   const f = e.target.files[0]; if (!f) return;
   const input = e.target;
@@ -92,11 +111,24 @@ $('#file').addEventListener('change', e => {
     const trPart = j && j.tracker && Array.isArray(j.tracker.items) ? j.tracker : null;
     if (!cv2 && !trPart) { alert('That file is not a Job Hunter or CV Builder backup.'); input.value = ''; return; }
     const parts = []; if (cv2) parts.push(cv2.list.length + ' CV version' + (cv2.list.length === 1 ? '' : 's')); if (trPart) parts.push(trPart.items.length + ' application' + (trPart.items.length === 1 ? '' : 's'));
-    if (confirm('This backup has ' + parts.join(' and ') + '. Replace what you have now with it? Anything not in the backup will be lost.')) {
+    const replaceAll = () => {
       if (cv2) { V = cv2; save(); }
       if (trPart) { TR = TD.fixTracker(clone(trPart)); saveT(); }
       vers(); ed(); pv(); renderTracker(); updateApplyBtn(); toast('Backup restored.');
-    }
+    };
+    if (cv2 && !trPart) {
+      /* A CV-only file can be added next to what you already have, so nothing is lost. */
+      const names = cv2.list.map(v => '<li>' + esc(v.name) + '</li>').join('');
+      openModal({
+        title: 'Add CV versions',
+        html: '<p>This file has ' + parts[0] + ':</p><ul class="mn">' + names + '</ul><p><b>Add</b> keeps everything you have now and puts these next to it. Your applications are not touched.</p><p class="mn">Same name as one you already have? The new one is saved as “(2)”.</p>',
+        actions: [
+          { label: 'Replace all my CVs', cls: 'danger left', fn: () => { if (!confirm('This deletes your current CV versions and uses only the ones in the file. Your applications are kept. Continue?')) return false; replaceAll(); } },
+          { label: 'Cancel' },
+          { label: 'Add ' + (cv2.list.length === 1 ? 'this version' : 'these ' + cv2.list.length + ' versions'), cls: 'p', fn: () => addVersions(cv2) }
+        ]
+      });
+    } else if (confirm('This backup has ' + parts.join(' and ') + '. Replace what you have now with it? Anything not in the backup will be lost.')) replaceAll();
     input.value = '';
   }, () => { alert('Could not read that file.'); input.value = ''; });
 });

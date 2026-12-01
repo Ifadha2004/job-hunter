@@ -6,6 +6,9 @@ A free, private job-search toolkit that runs entirely in your browser. No server
 - **Job fit analysis**: paste a job description and get a score, must-have vs nice-to-have requirements, how strongly your CV proves each one (work experience, project, skills list only, related tech), achievement-bullet quality and ATS checks. Optional AI review with your own Anthropic API key.
 - **Applications tracker**: replaces your Excel sheet. Click **Mark as applied** in the builder and the job details are saved. Statuses, follow-up dates, search, filters, CSV import and export.
 
+## CV versions per role
+Keep one CV version per kind of job (Full-Stack, Software Engineer, Front-End, AI). Each version has its own summary, skills, projects and cover-letter text. A backup file that has only CVs can be **added** next to your existing versions, so nothing is replaced. After you save an application, **Clear job details** (or the tick-box in the save dialog) empties the job fields for the next one.
+
 ## Deploy
 Upload everything (`index.html`, `css/`, `js/`) to a GitHub repo and import it in Vercel. Framework preset: **Other**. No build command.
 
